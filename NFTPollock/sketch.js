@@ -1,10 +1,11 @@
 let img;
 
 let cnv;
+let imageName = 'lisboa1.jpg';
 
 function preload() {
 
-    img = loadImage('./ImagesToProcess/dodge.jpg'); //select image that you want
+    img = loadImage(`./ImagesToProcess/${imageName}`); //select image that you want
 
 }
 
@@ -40,13 +41,13 @@ function setup() {
 
             stroke(color(c));
 
-            strokeWeight(random(5));
+            strokeWeight(random(2));
 
             //rotate(radians(random(360)));
 
             point(posX, posY);
 
-            strokeWeight(random(3));
+            strokeWeight(random(5));
 
             curve(posX, posY, sin(posX) * random(-10), cos(posY) * sin(posX) * random(10), -sin(random(10)), 5, -cos(posY) * sin(posX) * random(15), cos(-posY) * sin(posX) * 10);
 
@@ -56,7 +57,7 @@ function setup() {
             if(row % 25 == 0){
                 rotate(radians(random(360)));
                 strokeWeight(random(3));
-                curve(posX, posY, sin(posX) * random(-45), cos(posY) * sin(posX) * random(50), -sin(random(30)), 20, -cos(posY) * sin(posX) * random(50), cos(-posY) * sin(posX) * 10);
+                curve(posX-25, posY-25, sin(posX) * random(-45), cos(posY) * sin(posX) * random(50), -sin(random(30)), 20, -cos(posY) * sin(posX) * random(50), cos(-posY) * sin(posX) * 10);
             }
 
             pop();
@@ -71,7 +72,7 @@ function keyPressed() {
 
     if (key === 's') {
 
-        saveCanvas("portrait.jpg");
+        saveCanvas(`./ResultImages/${imageName}`);
 
     }
 
