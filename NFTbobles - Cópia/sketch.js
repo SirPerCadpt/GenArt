@@ -4,7 +4,7 @@ let img;
 let c;
 
 function preload() {
-  img = loadImage("./ImagesToProcess/456.png");
+  img = loadImage("./ImagesToProcess/212.jpg");
 }
 
 function setup() {
