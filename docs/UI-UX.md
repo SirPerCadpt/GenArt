@@ -10,7 +10,7 @@
 
 ## Pages
 
-**Landing page:** introduction, one card per sketch, output folder, then the latest exports. Each card has a picture, name, one-sentence description and an "Open …" label. The whole card is one link.
+**Landing page:** introduction, one card per sketch, output folder, then the latest exports. Each card has a small picture (120 px wide) on the left, with a name, one-sentence description and "Open …" label beside it. Keep cards compact, so the sketches are easy to compare. The whole card is one link.
 
 **Studio:** artwork and playback on the left, settings on the right. At 800 px wide or less, settings move below the artwork. Settings always appear in this order: Image, Style, Variation, Export.
 
