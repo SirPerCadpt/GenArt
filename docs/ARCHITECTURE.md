@@ -1,9 +1,13 @@
 # Architecture
 
+GenArt is a static web app. All image processing, recording and downloading happens in the browser:
+
 ```
-sketches/<id>/sketch.js ──> shared/studio.js ──> shared/api.js ──> server.mjs ──> output folder
-   settings + drawing       UI, clock, export     HTTP, pixels      files, FFmpeg
+image from device or samples ──> pixels ──> sketch ──> canvas ──> PNG, JPG, MP4 or WebM download
+                              files.js   sketch.js  studio.js      studio.js, recorder.js
 ```
+
+The server only delivers public files, so a static web host can replace it. Nothing is uploaded, and there's no output folder.
 
 ## Sketches
 
@@ -11,9 +15,9 @@ Each sketch calls `createStudio()` once with:
 
 | Field | Purpose |
 |---|---|
-| `id` | Used in file names. Lowercase letters, numbers and hyphens, up to 40 characters. Use the folder name. |
+| `id` | Used in file names. Use the folder name, with lowercase letters, numbers and hyphens. |
 | `title`, `summary` | Text shown in the studio |
-| `defaultSource` | File name in `assets/source/`. If it's missing, the first image is used. |
+| `defaultSource` | Sample file name in `assets/source/`. If it's missing, the first sample is used. |
 | `controls` | Settings, in display order |
 | `presets` | Setting values by preset name. The first preset is the default and must set every control. |
 | `createRenderer` | Starts a new drawing |
@@ -41,35 +45,46 @@ Each step does a limited amount of work, so the page stays responsive. The time 
 ## Studio
 
 - **Clock:** a 30 fps timer calls `p.redraw()`. It doesn't rely on `requestAnimationFrame`, which pauses when the page isn't being drawn. Browsers also slow timers in hidden tabs. A slow frame lowers the frame rate, so drawing takes longer.
+- **Added images:** these are `File` objects kept in memory in `state.uploads`. They aren't saved, and are cleared when someone leaves or reloads the page. Files are checked by type and size, then by loading them. A newly added image that can't be loaded is removed from the menu.
 - **Loading images:** each load has an ID, so a slow load can't replace a newer choice. Images larger than the chosen size are shrunk, and smaller ones are never enlarged. `image.decode()` isn't used because it can wait until the page is drawn.
-- **Saving images:** playback pauses and settings are locked until the file is saved, so the file name has the right seed.
-- **Recording:** the artwork restarts and is captured as WebM, with a one-second hold at the end. Cancelling, hiding the tab or a drawing error ends the recording without saving it.
+- **Image downloads:** playback pauses and settings are locked while the file is created, so its name has the right seed.
+- **Downloads:** browsers may block automatic downloads, such as one after a long recording. The latest file stays in memory for **Download again** until a newer one replaces it or the page closes.
+
+## Video
+
+`shared/recorder.js` records a copy of the canvas that's one pixel larger wherever a dimension is odd, because MP4 needs even dimensions. The extra pixels repeat the edge.
+
+It uses H.264 MP4 if the browser supports it and the frame fits H.264 level 5.2. Otherwise, it prefers WebM. The format is chosen automatically.
+
+Browsers only record a frame when the canvas changes. The studio calls `capture()` after each drawn frame, and keeps calling it during the one-second hold at the end. Without that, the hold would be missing from the video.
+
+Cancelling, hiding the tab or a drawing error ends the recording without downloading it. The recording is kept in memory, so long or large videos use more memory.
+
+## Public files
+
+`scripts/site.mjs` defines which folders and file types are public. The server and the build both use it.
+
+- **Links must be relative**, so the app also works in a subfolder such as `/GenArt/`. Use `import.meta.url` for files loaded by shared code, as `files.js` does.
+- **Samples:** browsers can't list a folder, so they load `assets/samples.json`. The server creates it for each request, and the build saves it in `dist/`. It isn't kept in the repo.
+- **Build:** `npm run build` replaces `dist/` with the landing page and public folders. It also adds `.nojekyll`, so GitHub Pages serves the files as they are.
 
 ## Server
 
-| Route | Purpose |
-|---|---|
-| `GET /api/config` | Output folder |
-| `GET /api/sources` | Images in `assets/source/` |
-| `GET /api/exports` | The 12 latest exports |
-| `POST /api/exports?sketch=&seed=` | Save a PNG, JPG or WebM file |
-| `GET /exports/images/…`, `GET /exports/videos/…` | View an export |
+`server.mjs` has no dependencies and no settings file. By default, only this computer can connect. `HOST` and `PORT`, or `--host` and `--port`, change that. It also:
 
-### Saving
-
-1. The upload is written to a hidden `.part` file. Images can be up to 100 MB and videos up to 1 GB.
-2. FFmpeg tries to convert videos to H.264 MP4 at 30 fps. Odd dimensions get one extra row or column of pixels, because this format needs even dimensions. If conversion fails, the WebM is kept.
-3. The server reserves a unique name, then moves the finished file into place. Partial files are removed, even after an error. If the server is forced to close, a `.part` file can be left behind.
+- Compresses text files, and uses ETags so browsers only download files that have changed.
+- Adds a missing `/` to sketch links, using a relative redirect that works behind a proxy.
+- Stops cleanly when a hosting service sends `SIGTERM`.
 
 ### Security
 
-The server can write files, so keep all of these protections:
+The server may be public, so keep these protections:
 
-- It listens only on `127.0.0.1` and checks the `Host` header to block DNS rebinding.
-- Saving requires the same origin and an `X-GenArt: 1` header, so other websites can't save files.
-- Only the landing page and `PUBLIC_DIRS` are served. Hidden files, path traversal and links that lead outside a public folder are blocked. The repo root is never served because it contains `.git`.
-- The server chooses the folder and file name. Browsers can send only a validated sketch ID, seed and file type.
-- FFmpeg runs without a shell, and its file paths come from the server.
-- A content security policy allows scripts only from this server.
+- **It's read-only.** It only allows `GET` and `HEAD`, and never saves anything.
+- **It only serves public files.** Hidden files, path traversal, unknown file types and links that lead outside a public folder are blocked. It never serves the whole project folder, because that contains `.git`.
+- **It sends security headers.** The content security policy allows scripts only from the same site. Static hosts don't use these headers unless they're set up there too.
+- **Error messages don't include file paths or other server details.**
 
-Other programs on the same computer can still call the server. These protections are for a local tool, so don't put it on a network or the internet.
+The old version saved files to disk, so it had to check the `Host` and `Origin` headers. A read-only server doesn't need those checks, and they would block custom domains. **Don't add uploads or saving without sign-in, limits and a security review.**
+
+The server doesn't provide HTTPS, sign-in or rate limits. Use the host or a proxy for those. See [Host GenArt](HOSTING.md).

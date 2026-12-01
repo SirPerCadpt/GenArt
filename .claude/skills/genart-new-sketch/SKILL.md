@@ -24,7 +24,7 @@ Never copy a sketch folder to make a variation. For a new sketch, read `docs/ARC
 
 ```js
 /** Dots: rebuilds an image from dots in random places. */
-import { createStudio } from '/shared/studio.js';
+import { createStudio } from '../../shared/studio.js';
 
 const FRAME_BUDGET_MS = 24;
 const DOTS_PER_FRAME = 200;
@@ -74,13 +74,13 @@ createStudio({
 });
 ```
 
-4. Follow `docs/CODE-RULES.md`. The first preset must set every control, and each preset value must be one its control allows. Don't add image loading, saving or other page features to the sketch.
+4. Follow `docs/CODE-RULES.md`. The first preset must set every control, and each preset value must be one its control allows. Use relative links and imports, so the sketch also works when hosted in a subfolder. Don't add image loading, downloads or other page features to the sketch.
 
 If you're bringing in an existing sketch, write down what gives it its look first: formulas, drawing order, colours, background and canvas size. Keep those, and replace global p5 calls, `preload()`, `get()`, `saveCanvas()` and its own key controls with the studio's features.
 
 ## 3. Add it to the project
 
-1. Add a card to `index.html`, following `docs/UI-UX.md`. Use a picture the user has approved, or an image already in `archive/` or `assets/`. Don't take one from their output folder without asking.
+1. Add a card to `index.html`, following `docs/UI-UX.md`. Add a 360 × 360 px JPG to `assets/previews/`. Use a picture the user has approved, because it becomes public when the app is hosted.
 2. Add the page to the first test in `tests/server.test.mjs`.
 3. Add the sketch to the table in `README.md`.
 

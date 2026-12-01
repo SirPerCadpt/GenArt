@@ -3,11 +3,11 @@
 ## Structure
 
 1. Each sketch has its own folder, `sketches/<id>/`. Add variations as presets or settings. Never copy a sketch folder.
-2. Sketches only define settings and drawing. Image loading, controls, playback, recording and saving belong in `shared/`.
+2. Sketches only define settings and drawing. Image loading, controls, playback, recording and downloads belong in `shared/`.
 3. Sketches don't import from each other. Move code to `shared/` once two sketches need it.
-4. Use plain JavaScript modules, with no build step. Ask before adding a dependency.
+4. Use plain JavaScript modules. The app must run without a build step, because the build only copies files. Ask before adding a dependency.
 5. Don't edit `vendor/`. Ask before updating a library, then check every sketch for visual changes.
-6. Put source images in `assets/source/`. Keep earlier results in `archive/`. Don't add new exports to the repo.
+6. Put sample images in `assets/source/` and landing page pictures in `assets/previews/`. **Both become public when the app is hosted**, so only add images that can be shared. Keep earlier results in `archive/`. Don't add new artwork downloads to the repo.
 
 ## JavaScript
 
@@ -30,17 +30,20 @@
 6. Keep the pixel density at 1. Use CSS to change how large the canvas looks, not its actual size.
 7. Keep the look of existing presets. Add a new preset for a new look, unless the user asks to change an existing one.
 
-## Files and security
+## Hosting, privacy and security
 
-1. Set the output folder only in `genart.config.json`, or override it with an option or environment variable. Never hard-code it elsewhere.
-2. Never overwrite an export. Write to a temporary file first, then move it to a unique name.
-3. Keep the protections listed in `docs/ARCHITECTURE.md`. Any change to routes, file access or saving needs a test.
-4. Never put passwords, tokens or personal information in the repo. The output path in `genart.config.json` is the one exception.
-5. Use `genart-test` or a temporary folder for testing, never the user's output folder.
+1. Everything must work on a static web host, including in a subfolder. Use relative links, never links that start with `/`. Features can't depend on `server.mjs`.
+2. People's images and artwork stay in the browser. Never send them to a server, and don't add analytics or load files from other websites without asking.
+3. People choose and download files in the interface. Don't add folder paths or settings that only work on one computer.
+4. Keep the server read-only, and keep the protections listed in `docs/ARCHITECTURE.md`. Uploading or saving on a server needs the user's approval, sign-in, limits and a security review.
+5. Decide what's public only in `scripts/site.mjs`. If you change public files, links, routes or headers, update the tests. If you add a public folder, also add it to `Dockerfile` and `.dockerignore`.
+6. Let other devices connect only when someone chooses to. The default host must stay `127.0.0.1`.
+7. Release blob URLs when they're no longer needed.
+8. Never put passwords, tokens, personal information or personal folder paths in the repo.
 
 ## Before finishing
 
 1. Run `npm test`.
 2. Check the change in the browser with the `genart-verify` skill.
 3. Update the docs and skills if how something works has changed.
-4. Report what you checked and what you didn't. Commit or push only when asked.
+4. Report what you checked and what you didn't. Commit, push or publish only when asked.

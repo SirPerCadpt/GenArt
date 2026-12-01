@@ -1,5 +1,5 @@
 /** Bubbles: fills an image with growing shapes that stop when they touch. */
-import { createStudio } from '/shared/studio.js';
+import { createStudio } from '../../shared/studio.js';
 import { SHAPES, traceShape } from './shape.js';
 
 const SPAWNS_PER_TICK = 5;

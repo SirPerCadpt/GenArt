@@ -9,7 +9,7 @@ Read "Renderer" in `docs/ARCHITECTURE.md` and "Drawing" in `docs/CODE-RULES.md` 
 
 ## 1. Record the current result
 
-Before changing anything, use `genart-test` to draw with a fixed image, preset and seed. Save the image and note how long it takes. If you aren't meant to change the look, the new pixels should match exactly. If you are, show the user the old and new images side by side.
+Before changing anything, draw with a fixed image, preset and seed. Take a screenshot, record the pixel hash using the script in `genart-verify`, and note how long it takes. If you aren't meant to change the look, the new pixels should match exactly. If you are, show the user the old and new images side by side.
 
 Changing the number or order of `p.random()` calls changes the artwork for every existing seed. If you need to do that, tell the user.
 

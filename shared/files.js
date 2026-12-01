@@ -1,29 +1,25 @@
-/** Browser helpers for the local server and for reading image pixels. */
+/** Browser helpers for sample images, image pixels and download names. */
 
-async function requestJson(url, options) {
-  let response;
-  try {
-    response = await fetch(url, options);
-  } catch {
-    throw new Error('The GenArt server is not responding. Start it with run.cmd.');
-  }
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error ?? `Request failed (${response.status})`);
-  return body;
+const ASSETS = new URL('../assets/', import.meta.url); // Also works when hosted in a subfolder.
+
+/** Lists the sample images that come with the app. */
+export async function listSamples() {
+  const response = await fetch(new URL('samples.json', ASSETS));
+  if (!response.ok) throw new Error(`Sample list unavailable (${response.status})`);
+  const names = await response.json();
+  return names.map((name) => ({
+    name,
+    url: new URL(`source/${encodeURIComponent(name)}`, ASSETS).href,
+  }));
 }
 
-export const getConfig = () => requestJson('/api/config');
-export const listSources = () => requestJson('/api/sources');
-export const listExports = () => requestJson('/api/exports');
-
-/** Saves a PNG, JPG or WebM file. The server chooses its name and folder. */
-export function saveExport(blob, { sketch, seed }) {
-  const query = new URLSearchParams({ sketch, seed });
-  return requestJson(`/api/exports?${query}`, {
-    method: 'POST',
-    headers: { 'Content-Type': blob.type, 'X-GenArt': '1' },
-    body: blob,
-  });
+/** Creates a name such as "pollock_2026-01-31T12-00-00-000Z_seed-42.png". */
+export function makeFileName(sketch, seed, type) {
+  const extensions = {
+    'image/jpeg': 'jpg', 'image/png': 'png', 'video/mp4': 'mp4', 'video/webm': 'webm',
+  };
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  return `${sketch}_${stamp}_seed-${seed}.${extensions[type.split(';')[0]]}`;
 }
 
 /**

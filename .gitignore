@@ -12,6 +12,6 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# Local artwork from the test server
-.test-output/
+# Static build
+dist/
 node_modules/

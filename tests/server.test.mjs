@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { createServer, prepareOutput } from '../server.mjs';
+import { buildSite } from '../scripts/build.mjs';
+import { listSamples } from '../scripts/site.mjs';
+import { createServer } from '../server.mjs';
 
 let base;
-let outputDir;
 let server;
 
 before(async () => {
-  outputDir = await mkdtemp(path.join(os.tmpdir(), 'genart-'));
-  await prepareOutput(outputDir);
-  server = createServer({ outputDir });
+  server = createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -21,101 +20,95 @@ before(async () => {
 after(async () => {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
-  await rm(outputDir, { recursive: true, force: true });
 });
 
-/** fetch() normalizes paths and forbids some headers, so use a raw request. */
+/** fetch() normalizes paths and changes some headers, so use a raw request. */
 function rawGet(requestPath, headers = {}) {
   return new Promise((resolve, reject) => {
     const { port } = server.address();
     http.get({ host: '127.0.0.1', port, path: requestPath, headers }, (res) => {
       res.resume();
-      res.on('end', () => resolve(res.statusCode));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }));
     }).on('error', reject);
   });
 }
 
-function post(query, { body = 'image-data', headers = {} } = {}) {
-  return fetch(`${base}/api/exports?${query}`, {
-    method: 'POST',
-    body,
-    headers: { 'Content-Type': 'image/png', 'X-GenArt': '1', Origin: base, ...headers },
-  });
-}
-
-test('serves the landing page, every sketch and the source list', async () => {
+test('serves every page and sample image', async () => {
   for (const url of ['/', '/sketches/pollock/', '/sketches/bubbles/', '/vendor/p5.min.js']) {
     assert.equal((await fetch(base + url)).status, 200, url);
   }
-  const sources = await (await fetch(`${base}/api/sources`)).json();
-  assert.ok(sources.length > 0);
-  for (const source of sources) {
-    assert.equal((await fetch(base + source.url)).status, 200, source.name);
+  const samples = await (await fetch(`${base}/assets/samples.json`)).json();
+  assert.ok(samples.length > 0);
+  for (const name of samples) {
+    const url = `${base}/assets/source/${encodeURIComponent(name)}`;
+    assert.equal((await fetch(url)).status, 200, name);
   }
+});
+
+test('works with any host name, as needed for remote hosting', async () => {
+  assert.equal((await rawGet('/', { Host: 'genart.example' })).status, 200);
+});
+
+test('adds a missing slash to sketch links with a relative redirect', async () => {
+  const response = await rawGet('/sketches/pollock');
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.location, 'pollock/');
+  assert.equal((await rawGet('/sketches/missing')).status, 404);
+  assert.equal((await rawGet('//evil.example')).status, 404);
 });
 
 test('does not serve private files or path traversal', async () => {
   const paths = [
-    '/.git/config', '/server.mjs', '/genart.config.json', '/assets/../.git/config',
-    '/assets/%2e%2e/.git/config', '/assets/..%5c.git%5cconfig', '/exports/images/..%2f..%2fx.png',
+    '/.git/config', '/server.mjs', '/package.json', '/CLAUDE.md', '/docs/RUNNING.md',
+    '/archive/results/pollock/lisboa.jpg', '/scripts/site.mjs', '/assets', '/assets/',
+    '/assets/../.git/config', '/assets/%2e%2e/.git/config', '/assets/..%5c.git%5cconfig',
+    '/assets/source/..%2f..%2fserver.mjs',
   ];
   for (const requestPath of paths) {
-    assert.equal(await rawGet(requestPath), 404, requestPath);
+    assert.equal((await rawGet(requestPath)).status, 404, requestPath);
   }
-  assert.equal(await rawGet('/%E0%A4%A'), 400);
+  assert.equal((await rawGet('/%E0%A4%A')).status, 400);
 });
 
-test('rejects unknown hosts and cross-site writes', async () => {
-  assert.equal(await rawGet('/', { Host: 'evil.example' }), 403);
-  const query = 'sketch=bubbles&seed=1';
-  assert.equal((await post(query, { headers: { Origin: 'https://evil.example' } })).status, 403);
-  assert.equal((await post(query, { headers: { 'X-GenArt': '0' } })).status, 403);
-});
-
-test('rejects invalid exports without leaving files behind', async () => {
-  const before = await readdir(path.join(outputDir, 'images'));
-  assert.equal((await post('sketch=../x&seed=1')).status, 400);
-  assert.equal((await post('sketch=bubbles&seed=abc')).status, 400);
-  assert.equal((await post('sketch=bubbles&seed=1', { body: '' })).status, 400);
-  const html = { headers: { 'Content-Type': 'text/html' } };
-  assert.equal((await post('sketch=bubbles&seed=1', html)).status, 415);
-  assert.deepEqual(await readdir(path.join(outputDir, 'images')), before);
-});
-
-test('saves parallel exports under unique names and lists them', async () => {
-  const responses = await Promise.all(
-    Array.from({ length: 5 }, (_, i) => post('sketch=bubbles&seed=42', { body: `image-${i}` })),
-  );
-  const saved = await Promise.all(responses.map((response) => response.json()));
-  assert.ok(responses.every((response) => response.status === 201));
-  assert.equal(new Set(saved.map((file) => file.name)).size, 5);
-
-  for (const [i, file] of saved.entries()) {
-    assert.equal(path.dirname(file.path), path.join(outputDir, 'images'));
-    assert.equal(await readFile(file.path, 'utf8'), `image-${i}`);
+test('is read-only', async () => {
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await fetch(`${base}/assets/source/new.png`, { method, body: 'data' });
+    assert.equal(response.status, 405, method);
+    assert.equal(response.headers.get('allow'), 'GET, HEAD');
   }
-  const listed = await (await fetch(`${base}/api/exports`)).json();
-  assert.ok(saved.every((file) => listed.some((item) => item.name === file.name)));
-
-  const partial = await fetch(base + listed[0].url, { headers: { Range: 'bytes=0-4' } });
-  assert.equal(partial.status, 206);
-  assert.equal(await partial.text(), 'image');
 });
 
-test('keeps the original video if it cannot be converted', async () => {
-  const response = await post('sketch=pollock&seed=7', {
-    body: 'not a real video',
-    headers: { 'Content-Type': 'video/webm;codecs=vp9' },
-  });
-  assert.equal(response.status, 201);
-  const saved = await response.json();
-  assert.match(saved.name, /^pollock_.*_seed-7\.webm$/);
-  assert.deepEqual(await readdir(path.join(outputDir, 'videos')), [saved.name]);
+test('sends security headers, compresses text and avoids repeat downloads', async () => {
+  const first = await rawGet('/vendor/p5.min.js', { 'Accept-Encoding': 'gzip' });
+  assert.equal(first.headers['content-encoding'], 'gzip');
+  assert.equal(first.headers['x-content-type-options'], 'nosniff');
+  assert.match(first.headers['content-security-policy'], /default-src 'self'/);
+  const repeat = await rawGet('/vendor/p5.min.js', { 'If-None-Match': first.headers.etag });
+  assert.equal(repeat.status, 304);
 });
 
-test('does not create a missing parent folder', async () => {
-  await assert.rejects(
-    prepareOutput(path.join(outputDir, 'missing', 'GenArt')),
-    /Output location is unavailable/,
-  );
+test('builds a complete site with only public files and relative links', async () => {
+  const outDir = await mkdtemp(path.join(os.tmpdir(), 'genart-build-'));
+  try {
+    await buildSite(outDir);
+    assert.deepEqual((await readdir(outDir)).sort(), [
+      '.nojekyll', 'assets', 'index.html', 'shared', 'sketches', 'vendor',
+    ]);
+    const samples = JSON.parse(await readFile(path.join(outDir, 'assets', 'samples.json'), 'utf8'));
+    assert.deepEqual(samples, await listSamples());
+
+    const files = await readdir(outDir, { recursive: true });
+    for (const file of files.filter((name) => /\.(html|js)$/.test(name) && !name.startsWith('vendor'))) {
+      const text = await readFile(path.join(outDir, file), 'utf8');
+      assert.doesNotMatch(text, /(?:href|src)="\/|from '\/|fetch\(['"`]\//, `${file} has a root link`);
+      if (!file.endsWith('.html')) continue;
+      for (const [, link] of text.matchAll(/(?:href|src)="(?!data:|#)([^"]+)"/g)) {
+        const target = path.resolve(outDir, path.dirname(file), link);
+        const page = link.endsWith('/') ? path.join(target, 'index.html') : target;
+        assert.ok((await stat(page)).isFile(), `${file} links to ${link}`);
+      }
+    }
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
 });

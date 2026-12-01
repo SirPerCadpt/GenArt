@@ -5,26 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GenArt</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/shared/studio.css">
-  <script type="module" src="/shared/landing.js"></script>
+  <link rel="stylesheet" href="./shared/studio.css">
 </head>
 <body>
   <main class="landing">
     <h1>GenArt</h1>
-    <p class="lead">Turn your images into generative artwork. Choose a sketch, adjust its style, then save an image or record it being drawn.</p>
+    <p class="lead">Turn your images into generative artwork. Choose a sketch to get started.</p>
 
     <h2>Sketches</h2>
     <div class="sketches">
-      <a class="sketch-card" href="/sketches/pollock/">
-        <img src="/archive/results/pollock/lisboa.jpg" alt="" width="1172" height="780">
+      <a class="sketch-card" href="./sketches/pollock/">
+        <img src="./assets/previews/pollock.jpg" alt="" width="360" height="360">
         <div>
           <h3>Pollock</h3>
           <p class="muted">Repaints an image with loose, smeared brush marks.</p>
           <strong>Open Pollock</strong>
         </div>
       </a>
-      <a class="sketch-card" href="/sketches/bubbles/">
-        <img src="/archive/results/bubbles/recruiter.png" alt="" width="1080" height="1080">
+      <a class="sketch-card" href="./sketches/bubbles/">
+        <img src="./assets/previews/bubbles.jpg" alt="" width="360" height="360">
         <div>
           <h3>Bubbles</h3>
           <p class="muted">Rebuilds an image from growing bubbles or outlined shapes.</p>
@@ -33,10 +32,13 @@
       </a>
     </div>
 
-    <h2>Latest exports</h2>
-    <p class="muted">Saved to <span class="output-path" id="output-dir">…</span></p>
-    <p id="exports-status" role="status">Loading…</p>
-    <div class="exports" id="exports"></div>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Add your images.</strong> Choose them from your device or drop them on the page. You can also try a sample.</li>
+      <li><strong>Create your artwork.</strong> Choose a preset, then adjust the settings.</li>
+      <li><strong>Download it.</strong> Download an image, or record a video of it being drawn.</li>
+    </ol>
+    <p class="muted">Your images stay on your device. They're processed in your browser and never uploaded to a server.</p>
   </main>
 </body>
 </html>

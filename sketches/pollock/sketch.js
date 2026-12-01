@@ -1,5 +1,5 @@
 /** Pollock: repaints an image, column by column, with randomized curves. */
-import { createStudio } from '/shared/studio.js';
+import { createStudio } from '../../shared/studio.js';
 
 const FPS = 30;
 const FRAME_BUDGET_MS = 40;

@@ -1,14 +1,11 @@
 # Run GenArt
 
+This guide covers running GenArt on your computer. To put it online or share it on your network, see [Host GenArt](HOSTING.md).
+
 ## What you need
 
-| Tool | Needed for |
-|---|---|
-| [Node.js](https://nodejs.org) 20 or newer | Running the app. You don't need `npm install`. |
-| A recent version of Chrome or Edge | Recording video |
-| [FFmpeg](https://ffmpeg.org) on your `PATH` (optional) | Saving videos as MP4 instead of WebM |
-
-To check what's installed, run `node --version` and `ffmpeg -version`.
+- [Node.js](https://nodejs.org) 20 or newer. Run `node --version` to check. You don't need `npm install`.
+- A recent version of Chrome, Edge or Safari to record video.
 
 ## Start from File Explorer
 
@@ -32,7 +29,7 @@ To start the server without opening a browser, run:
 node server.mjs
 ```
 
-On macOS or Linux, use `npm start`. First set an output folder that exists on that computer, as explained in [Change the port or output folder](#change-the-port-or-output-folder).
+On macOS or Linux, use `npm run dev` to open the browser too, or `npm start` to start only the server.
 
 ## Stop the server
 
@@ -48,79 +45,72 @@ Choose a card on the landing page, or use a direct link. To go back, select **Ge
 | Pollock | http://127.0.0.1:8000/sketches/pollock/ | `sketches/pollock/sketch.js` |
 | Bubbles | http://127.0.0.1:8000/sketches/bubbles/ | `sketches/bubbles/sketch.js` |
 
-- Keep the `/` at the end of project links. Without it, the page isn't found.
-- One server runs every page, so you can open projects in separate tabs.
+- One server runs every page, so you can open projects in separate tabs. Each tab has its own added images.
 - New projects use the same pattern: `http://127.0.0.1:8000/sketches/<id>/`.
 - The original NFTbobles versions are now the **Classic bubbles** and **Mixed outlines** presets in Bubbles.
 
-To view a page inside VS Code, press **Ctrl+Shift+P**, run **Simple Browser: Show**, and paste its link. Use Chrome or Edge to record video.
+To view a page inside VS Code, press **Ctrl+Shift+P**, run **Simple Browser: Show**, and paste its link. Use a full browser for downloads and video.
+
+## Add and download images
+
+Use **Add your images** in a project to choose files, or drop them anywhere on the page. You don't need to copy them into the project. They stay in that browser tab until you leave or reload the page.
+
+Downloads go wherever your browser normally saves them. To choose the folder each time, turn on the browser's option to ask where to save files.
+
+To change the samples everyone sees, add or remove images in `assets/source/`. They become public if you host the app.
 
 ## See your changes
 
-The browser doesn't refresh automatically.
+The browser doesn't refresh automatically. Refreshing clears any images you've added.
 
 | What you changed | What to do |
 |---|---|
-| A sketch, page, style or anything in `shared/` | Save the file, then refresh the browser |
-| Images in `assets/source/` | Refresh the project page |
-| `server.mjs` or `genart.config.json` | Save the file, then stop and restart the server |
+| A sketch, page, style, sample image or anything in `shared/` | Save the file, then refresh the browser |
+| `server.mjs` or `scripts/site.mjs` | Save the file, then stop and restart the server |
+| Anything in a hosted static site | Build and publish it again |
 
 To find errors, press **F12** in Chrome or Edge and open the **Console** tab. Server errors appear in its terminal or window.
 
-## Test without saving to your output folder
-
-Exports normally go to the folder in `genart.config.json`, which may sync with Dropbox. To save to `.test-output/` in the project folder instead, run:
-
-```powershell
-node server.mjs --port 8001 --output .test-output
-```
-
-Then open http://127.0.0.1:8001/. The landing page shows which output folder is in use. Git ignores `.test-output/`.
-
-To run the automated server tests, use:
+## Run the tests
 
 ```powershell
 node --test
 ```
 
-They use a temporary folder and don't need the server to be running.
+This tests the server and the static build. You don't need to start the server first.
 
-## Change the port or output folder
+## Change the port or host
 
-To change them permanently, edit `genart.config.json` and restart the server. In this file, write each `\` in a Windows path as `\\`.
+| Setting | Option | Environment variable | Default |
+|---|---|---|---|
+| Port | `--port` | `PORT` | `8000` |
+| Host | `--host` | `HOST` | `127.0.0.1` (this computer only) |
 
-To change them for one run, use options:
+Options take priority over environment variables. For example, to use port 8080:
 
 ```powershell
-.\run.cmd --port 8080 --output "D:\Art"
+.\run.cmd --port 8080
 ```
 
-If you change the port, use the new number in every link.
-
-| Setting | Option | Environment variable | In `genart.config.json` |
-|---|---|---|---|
-| Port | `--port` | `GENART_PORT` | `port` |
-| Output folder | `--output` | `GENART_OUTPUT_DIR` | `outputDir` |
-
-Options take priority over environment variables, which take priority over the file. Relative output paths start from the project folder.
-
-The server creates the output folder if needed, along with its `images` and `videos` folders. The output folder's parent must already exist.
+If you change the port, use the new number in every link. Read [Host GenArt](HOSTING.md) before changing the host, because it can let other devices connect.
 
 ## Troubleshooting
 
 | Problem | What to do |
 |---|---|
-| **"Port 8000 is already in use"** | GenArt may already be running, so try http://127.0.0.1:8000/. Otherwise, stop the other program or run `.\run.cmd --port 8080`. |
+| **"Port 8000 is already in use"** | GenArt may already be running, so try http://127.0.0.1:8000/. If that's an older version, stop it. You can also run `.\run.cmd --port 8080`. |
 | **"Node.js 20 or newer is required"** | Install Node.js, then close and reopen VS Code or the terminal. |
 | **Node.js is installed, but the server won't start** | Run `node --version`. If it's older than 20, update Node.js. Otherwise, read the error in the terminal. |
-| **"Output location is unavailable"** | The output folder's parent wasn't found. Check that the Dropbox folder exists on this computer, or choose another folder. |
-| **A JSON error when starting** | Check the commas and quotation marks in `genart.config.json`, and write each `\` as `\\`. |
+| **"Unknown option '--output'"** | Remove `--output`. Files now download through the browser. |
 | **`run.cmd` isn't recognized** | In the project folder, run `.\run.cmd`, including the `.\`. |
-| **PowerShell blocks `npm start` or `npm test`** | Run `.\run.cmd` or `node --test` instead. You don't need to change PowerShell's security settings. |
-| **"Not found" on a project page** | Add `/` to the end of the link and check the project's name. |
-| **A blank page, or images that won't load** | Use the server's link. Don't open the HTML file directly or use the Live Server extension. |
-| **"The GenArt server is not responding"** | Start the server again, then refresh the page. |
-| **Your changes don't appear** | Save the file and refresh the browser. If you changed the server or its settings, restart the server. |
-| **Drawing is very slow** | Keep the tab visible, because browsers slow hidden tabs. You can also choose a smaller **Longest side**. In Pollock, increase **Mark spacing**. In Bubbles, reduce **Most shapes**. |
-| **Recording stops without saving** | Keep the tab visible until the status line shows where the video was saved. |
-| **Video saves as WebM instead of MP4** | Run `ffmpeg -version`. If it isn't found, install FFmpeg and add it to your `PATH`, then reopen the terminal and restart the server. If FFmpeg is installed, the conversion failed, so the original WebM was kept. |
+| **PowerShell blocks `npm`** | Use `.\run.cmd`, `node --test` or `node scripts/build.mjs` instead. You don't need to change PowerShell's security settings. |
+| **"Not found" on a project page** | Check the project's name in the link. |
+| **A blank page** | Use the server's link. Don't open the HTML file directly. Then check the browser console for errors. |
+| **"The samples could not be loaded"** | Restart the server, because an older version may still be running. For a hosted static site, build and publish it again. You can still add your own images. |
+| **An image isn't added** | Use JPG, PNG or WebP files up to 50 MB each. Convert HEIC photos to JPG first. |
+| **Your images disappeared** | Added images are cleared when you leave or reload the page. Add them again. |
+| **A download doesn't start** | Select **Download again**, and allow downloads if the browser asks. Use a full browser instead of a preview inside another app. |
+| **Your changes don't appear** | Save the file and refresh the browser. If you changed the server, restart it. |
+| **Drawing is very slow, or the browser runs out of memory** | Keep the tab visible and choose a smaller **Longest side**. In Pollock, you can also increase **Mark spacing**. In Bubbles, reduce **Most shapes**. |
+| **Recording stops without downloading** | Keep the tab visible until the status line says the video is ready. If recording fails, choose a smaller **Longest side**. |
+| **Video is WebM instead of MP4** | Your browser can't record MP4 at that size. Choose a smaller **Longest side**, or try the latest version of Chrome, Edge or Safari. |
