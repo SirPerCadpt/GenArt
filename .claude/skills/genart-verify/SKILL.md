@@ -45,6 +45,8 @@ const hash = await crypto.subtle.digest('SHA-256', data);
 [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 ```
 
+Reading a canvas can make the browser switch from GPU to CPU drawing, which slightly changes its pixels. To compare the sketch itself, use CPU drawing from the start: before loading p5, make `HTMLCanvasElement.prototype.getContext` always pass `willReadFrequently: true`. CPU drawing is slower for large canvases, so measure speed separately, without this change.
+
 ### Check downloads without saving files
 
 Before starting a download, run this in the page. Reload the page when you're done.

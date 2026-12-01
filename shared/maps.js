@@ -1,12 +1,18 @@
 /**
- * Maps for Oil paint: the average colour and brush direction in each cell of an image.
+ * Maps: the average colour and line direction in each cell of an image.
  * These are generators, so large images can be prepared over several frames.
  * Each yields 0, because preparing a map draws nothing.
  */
 
-const SMOOTHING_PASSES = 4;
 const FLOW_STRENGTH = 60; // How strong edges must be to outweigh the background flow.
 const FLOW_SCALE = 3; // Higher values make the background flow change direction more often.
+
+/** Finds which cell contains a position inside the image. */
+export function cellAt({ columns, rows, cellSize }, x, y) {
+  const column = Math.min(columns - 1, Math.floor(x / cellSize));
+  const row = Math.min(rows - 1, Math.floor(y / cellSize));
+  return row * columns + column;
+}
 
 /** Averages the image into square cells, on top of a solid [r, g, b] background. */
 export function* buildColorMap({ width, height, pixels }, cellSize, background) {
@@ -67,9 +73,10 @@ function smooth(values, columns, rows) {
 
 /**
  * Finds the angle that runs along nearby edges. Areas without clear edges follow smooth noise.
- * Opposite directions are the same for a brush, so angles are doubled before they're averaged.
+ * Opposite directions are the same for a line, so angles are doubled before they're averaged.
+ * More smoothing passes give calmer directions.
  */
-export function* buildDirectionMap(p, { columns, rows, colors }) {
+export function* buildDirectionMap(p, { columns, rows, colors }, passes) {
   const size = columns * rows;
   const longest = Math.max(columns, rows);
   const light = new Float32Array(size);
@@ -96,7 +103,7 @@ export function* buildDirectionMap(p, { columns, rows, colors }) {
   }
   yield 0;
 
-  for (let pass = 0; pass < SMOOTHING_PASSES; pass += 1) {
+  for (let pass = 0; pass < passes; pass += 1) {
     smooth(cosines, columns, rows);
     smooth(sines, columns, rows);
     yield 0;
@@ -105,7 +112,7 @@ export function* buildDirectionMap(p, { columns, rows, colors }) {
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const i = row * columns + column;
-      // Positions are relative to the image, so every brush size follows the same flow.
+      // Positions are relative to the image, so every cell size follows the same flow.
       const flow = p.noise((column / longest) * FLOW_SCALE, (row / longest) * FLOW_SCALE)
         * p.TWO_PI * 2;
       angles[i] = Math.atan2(

@@ -42,6 +42,16 @@ It paints the background and returns `{ step() }`. Each `step()` draws one frame
 
 Each step does a limited amount of work, so the page stays responsive. The time limit may change how much is drawn per frame, but never the order of random calls. That's what makes a seed repeatable.
 
+Some browsers switch a canvas between GPU and CPU drawing, such as after its pixels are read several times. This can slightly change smoothed edges and colours for the same seed, but not which shapes are drawn. Sketches must never use pixels read from the main canvas to decide what to draw.
+
+### Shared drawing code
+
+| File | What it does |
+|---|---|
+| `shared/frames.js` | Runs a drawing generator for one frame. Each `yield` is the share of a frame that was just drawn, or 0 for work that draws nothing. |
+| `shared/maps.js` | Finds the average colour and line direction in each cell of an image. Oil paint, Slime mould and Engraving use it. |
+| `shared/layers.js` | Creates off-screen canvases for combining or resizing images. Marbling and Slime mould use it. |
+
 ## Studio
 
 - **Clock:** a 30 fps timer calls `p.redraw()`. It doesn't rely on `requestAnimationFrame`, which pauses when the page isn't being drawn. Browsers also slow timers in hidden tabs. A slow frame lowers the frame rate, so drawing takes longer.

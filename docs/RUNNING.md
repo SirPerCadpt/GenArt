@@ -45,6 +45,9 @@ Choose a card on the landing page, or use a direct link. To go back, select **Ge
 | Pollock | http://127.0.0.1:8000/sketches/pollock/ | `sketches/pollock/sketch.js` |
 | Bubbles | http://127.0.0.1:8000/sketches/bubbles/ | `sketches/bubbles/sketch.js` |
 | Oil paint | http://127.0.0.1:8000/sketches/oil-paint/ | `sketches/oil-paint/sketch.js` |
+| Marbling | http://127.0.0.1:8000/sketches/marbling/ | `sketches/marbling/sketch.js` |
+| Slime mould | http://127.0.0.1:8000/sketches/slime-mould/ | `sketches/slime-mould/sketch.js` |
+| Engraving | http://127.0.0.1:8000/sketches/engraving/ | `sketches/engraving/sketch.js` |
 
 - One server runs every page, so you can open projects in separate tabs. Each tab has its own added images.
 - New projects use the same pattern: `http://127.0.0.1:8000/sketches/<id>/`.
@@ -112,6 +115,6 @@ If you change the port, use the new number in every link. Read [Host GenArt](HOS
 | **Your images disappeared** | Added images are cleared when you leave or reload the page. Add them again. |
 | **A download doesn't start** | Select **Download again**, and allow downloads if the browser asks. Use a full browser instead of a preview inside another app. |
 | **Your changes don't appear** | Save the file and refresh the browser. If you changed the server, restart it. |
-| **Drawing is very slow, or the browser runs out of memory** | Keep the tab visible and choose a smaller **Longest side**. In Pollock, you can also increase **Mark spacing**. In Bubbles, reduce **Most shapes**. In Oil paint, increase **Smallest brush** or reduce **Detail**. |
+| **Drawing is very slow, or the browser runs out of memory** | Keep the tab visible and choose a smaller **Longest side**. In Pollock, you can also increase **Mark spacing**. In Bubbles, reduce **Most shapes**. In Oil paint, increase **Smallest brush** or reduce **Detail**. In Marbling, use fewer drops, combs and swirls. In Slime mould, reduce **Longest side of trail map** or **Particles**. In Engraving, increase **Line spacing**. |
 | **Recording stops without downloading** | Keep the tab visible until the status line says the video is ready. If recording fails, choose a smaller **Longest side**. |
 | **Video is WebM instead of MP4** | Your browser can't record MP4 at that size. Choose a smaller **Longest side**, or try the latest version of Chrome, Edge or Safari. |

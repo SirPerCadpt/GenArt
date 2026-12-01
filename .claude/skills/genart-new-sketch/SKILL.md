@@ -17,6 +17,9 @@ Never copy a sketch folder to make a variation. For a new sketch, read `docs/ARC
 
 - `sketches/pollock/sketch.js` adds marks to the canvas and never redraws them.
 - `sketches/bubbles/sketch.js` simulates shapes and redraws them in every frame.
+- `sketches/oil-paint/sketch.js` uses a generator to spread different kinds of work over many frames.
+
+Check "Shared drawing code" in `docs/ARCHITECTURE.md` before writing your own helpers.
 
 ## 2. Create it
 

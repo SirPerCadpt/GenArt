@@ -1,11 +1,13 @@
 /** Oil paint: builds up an image with curved brush strokes, from large to small. */
+import { runFrame } from '../../shared/frames.js';
+import { buildColorMap, buildDirectionMap, cellAt } from '../../shared/maps.js';
 import { createStudio } from '../../shared/studio.js';
-import { buildColorMap, buildDirectionMap } from './maps.js';
 
 const FPS = 30;
 const FRAME_BUDGET_MS = 24;
 const LAYERS = 5;
 const MIN_BRUSH_PX = 2;
+const SMOOTHING_PASSES = 4;
 const MAX_DETAIL = 10;
 const DETAIL_STEP = 5; // Colour difference that each level of detail allows.
 const EDGE_TOLERANCE = 45; // Strokes stop when the image's colour changes by more than this.
@@ -26,12 +28,6 @@ function createRenderer({ p, source, params }) {
   let progress = 0;
 
   p.background(params.background);
-
-  function cellAt({ columns, rows, cellSize }, x, y) {
-    const column = Math.min(columns - 1, Math.floor(x / cellSize));
-    const row = Math.min(rows - 1, Math.floor(y / cellSize));
-    return row * columns + column;
-  }
 
   function difference(a, i, b, j) {
     return Math.hypot(a[i * 3] - b[j * 3], a[i * 3 + 1] - b[j * 3 + 1], a[i * 3 + 2] - b[j * 3 + 2]);
@@ -113,7 +109,7 @@ function createRenderer({ p, source, params }) {
       const size = params.largest * (params.smallest / params.largest) ** (layer / (LAYERS - 1));
       const brush = Math.max(MIN_BRUSH_PX, size * percent);
       const map = yield* buildColorMap(source, brush / 2, background);
-      const angles = yield* buildDirectionMap(p, map);
+      const angles = yield* buildDirectionMap(p, map, SMOOTHING_PASSES);
       const { columns, rows, cellSize, colors } = map;
 
       // Track the painted colours instead of reading the canvas. Browsers can smooth edges
@@ -152,17 +148,10 @@ function createRenderer({ p, source, params }) {
 
   return {
     step() {
-      const deadline = performance.now() + FRAME_BUDGET_MS;
-      let frame = 0;
       context.save();
       context.lineCap = 'round';
       context.lineJoin = 'round';
-      // The time limit changes how much is drawn per frame, never the finished artwork.
-      do {
-        const { value, done } = painter.next();
-        if (done) progress = 1;
-        else frame += value;
-      } while (progress < 1 && frame < 1 && performance.now() < deadline);
+      if (runFrame(painter, FRAME_BUDGET_MS)) progress = 1;
       context.restore();
       return progress;
     },

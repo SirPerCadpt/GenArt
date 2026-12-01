@@ -34,7 +34,10 @@ function rawGet(requestPath, headers = {}) {
 }
 
 test('serves every page and sample image', async () => {
-  const pages = ['/', '/sketches/pollock/', '/sketches/bubbles/', '/sketches/oil-paint/'];
+  const pages = [
+    '/', '/sketches/pollock/', '/sketches/bubbles/', '/sketches/oil-paint/',
+    '/sketches/marbling/', '/sketches/slime-mould/', '/sketches/engraving/',
+  ];
   for (const url of [...pages, '/vendor/p5.min.js']) {
     assert.equal((await fetch(base + url)).status, 200, url);
   }

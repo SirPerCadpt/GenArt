@@ -7,9 +7,9 @@ When you start a sketch, use the `genart-new-sketch` skill. Tick it off only whe
 ## Next
 
 - [x] **1. Oil paint:** paints large strokes first, then smaller ones where detail is missing. [Curved strokes](https://mrl.cs.nyu.edu/publications/painterly98/) follow the edges in the image. Code: `sketches/oil-paint/`.
-- [ ] **2. Marbling:** treats the image as floating paint, then distorts it with [drops and combs](https://people.csail.mit.edu/jaffer/Marbling/Mathematics). Calculate each frame from the original image, so it doesn't get blurrier each time. Effort: low to medium. Speed risk: low.
-- [ ] **3. Slime mould:** particles follow and leave trails, forming [vein-like networks](https://link.springer.com/book/10.1007/978-3-319-16823-4). The image attracts them and colours their trails. Limit the number of particles and the trail map size. Effort: medium. Speed risk: medium.
-- [ ] **4. Engraving:** draws [evenly spaced lines](https://www.cg.tuwien.ac.at/courses/Visualisierung1/2015W/exercises/Streamlines_Jobard&Lefer.pdf) along the image's shapes, with thicker lines in dark areas. Effort: medium.
+- [x] **2. Marbling:** treats the image as floating paint, then distorts it with [drops, waves and combs](https://people.csail.mit.edu/jaffer/Marbling/Mathematics), plus simpler swirls. Each frame starts from the original image, so it doesn't get blurrier each time. Code: `sketches/marbling/`.
+- [x] **3. Slime mould:** particles follow and leave trails, forming [vein-like networks](https://arxiv.org/abs/1503.06579). The image attracts them and shows through their trails. Code: `sketches/slime-mould/`.
+- [x] **4. Engraving:** draws [evenly spaced lines](https://www.cg.tuwien.ac.at/courses/Visualisierung1/2015W/exercises/Streamlines_Jobard&Lefer.pdf) along the image's shapes, with thicker lines in dark or light areas. Code: `sketches/engraving/`.
 - [ ] **5. Reaction–diffusion:** grows spots, stripes and coral-like patterns, which [vary across the image](https://karlsims.com/rd.html) with its brightness. Effort: medium. Speed risk: high.
 
 ## Later: painting and drawing styles
@@ -41,5 +41,5 @@ These need a closer look before they join the list:
 - Write the code from scratch. Check the licence before reusing any linked code.
 - Give every simulation a fixed number of steps. Time limits must not change the result.
 - Test a 4096 px image early, especially if the speed risk is high. If you draw at a lower resolution, check that fine patterns still look sharp.
-- If two sketches need the same code, move it to `shared/`. For example, Engraving and Mosaic could both use Oil paint's edge directions.
+- If two sketches need the same code, move it to `shared/`. Mosaic could use the edge directions in `shared/maps.js`.
 - Check whether these US patents are still active before using their methods commercially: [painting](https://patents.google.com/patent/US6011536) and [watercolour](https://patents.google.com/patent/US6198489).
