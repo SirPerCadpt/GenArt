@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "ES2022", "module": "ESNext", "checkJs": false },
+  "include": ["server.mjs", "shared/**/*.js", "sketches/**/*.js", "tests/**/*.mjs"]
+}
