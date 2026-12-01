@@ -128,7 +128,6 @@ createStudio({
   id: 'bubbles',
   title: 'Bubbles',
   summary: 'Rebuilds an image from growing bubbles or outlined shapes.',
-  defaultSource: 'dodge788_531.jpg',
   presets: {
     'Classic bubbles': classic,
     'Mixed outlines': { ...classic, shape: 'mixed', paint: 'outline', scale: 0.5 },

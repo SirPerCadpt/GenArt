@@ -7,6 +7,7 @@ import { after, before, test } from 'node:test';
 import { buildSite } from '../scripts/build.mjs';
 import { listSamples } from '../scripts/site.mjs';
 import { createServer } from '../server.mjs';
+import { DEFAULT_SAMPLE } from '../shared/files.js';
 
 let base;
 let server;
@@ -100,6 +101,7 @@ test('builds a complete site with only public files and relative links', async (
     ]);
     const samples = JSON.parse(await readFile(path.join(outDir, 'assets', 'samples.json'), 'utf8'));
     assert.deepEqual(samples, await listSamples());
+    assert.ok(samples.includes(DEFAULT_SAMPLE), `${DEFAULT_SAMPLE} is needed by every sketch`);
 
     const files = await readdir(outDir, { recursive: true });
     for (const file of files.filter((name) => /\.(html|js)$/.test(name) && !name.startsWith('vendor'))) {

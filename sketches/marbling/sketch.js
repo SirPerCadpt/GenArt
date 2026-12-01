@@ -228,7 +228,6 @@ createStudio({
   id: 'marbling',
   title: 'Marbling',
   summary: 'Turns an image into marbled paint with drops, waves, combs and swirls.',
-  defaultSource: 'lisboa1.jpg',
   presets: {
     Combed: combed,
     Swirls: { ...combed, drops: 4, dropSize: 5, waves: 1, combs: 0, swirls: 9 },

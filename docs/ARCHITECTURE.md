@@ -17,7 +17,6 @@ Each sketch calls `createStudio()` once with:
 |---|---|
 | `id` | Used in file names. Use the folder name, with lowercase letters, numbers and hyphens. |
 | `title`, `summary` | Text shown in the studio |
-| `defaultSource` | Sample file name in `assets/source/`. If it's missing, the first sample is used. |
 | `controls` | Settings, in display order |
 | `presets` | Setting values by preset name. The first preset is the default and must set every control. |
 | `createRenderer` | Starts a new drawing |
@@ -56,6 +55,7 @@ Some browsers switch a canvas between GPU and CPU drawing, such as after its pix
 
 - **Clock:** a 30 fps timer calls `p.redraw()`. It doesn't rely on `requestAnimationFrame`, which pauses when the page isn't being drawn. Browsers also slow timers in hidden tabs. A slow frame lowers the frame rate, so drawing takes longer.
 - **Added images:** these are `File` objects kept in memory in `state.uploads`. They aren't saved, and are cleared when someone leaves or reloads the page. Files are checked by type and size, then by loading them. A newly added image that can't be loaded is removed from the menu.
+- **Default image:** every sketch starts with `DEFAULT_SAMPLE` from `shared/files.js`, which is `lisboa1.jpg`. If it's missing, the first sample is used. People can choose another sample or add their own.
 - **Loading images:** each load has an ID, so a slow load can't replace a newer choice. Images larger than the chosen size are shrunk, and smaller ones are never enlarged. `image.decode()` isn't used because it can wait until the page is drawn.
 - **Image downloads:** playback pauses and settings are locked while the file is created, so its name has the right seed.
 - **Downloads:** browsers may block automatic downloads, such as one after a long recording. The latest file stays in memory for **Download again** until a newer one replaces it or the page closes.

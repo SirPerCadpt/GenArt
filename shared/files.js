@@ -1,5 +1,8 @@
 /** Browser helpers for sample images, image pixels and download names. */
 
+// Every sketch starts with this image from assets/source, until someone chooses another.
+export const DEFAULT_SAMPLE = 'lisboa1.jpg';
+
 const ASSETS = new URL('../assets/', import.meta.url); // Also works when hosted in a subfolder.
 
 /** Lists the sample images that come with the app. */

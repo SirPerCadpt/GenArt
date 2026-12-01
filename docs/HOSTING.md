@@ -4,7 +4,7 @@ GenArt runs in each visitor's browser. The host only delivers the app and its sa
 
 ## Before you publish
 
-- **Sample images become public.** Anyone who can open the site can download everything in `assets/`, even if the GitHub repo is private. Remove any photos of people or images you don't have permission to share, then check the pictures in `assets/previews/` too. If you remove a sample that a sketch uses as its `defaultSource`, choose another one in that sketch's `sketch.js`. Otherwise, the first sample is used. If there are no samples, visitors start by adding their own image.
+- **Sample images become public.** Anyone who can open the site can download everything in `assets/`, even if the GitHub repo is private. Remove any photos of people or images you don't have permission to share, then check the pictures in `assets/previews/` too. The only sample is `lisboa1.jpg`, and every sketch starts with it, so keep it. Earlier samples are in `archive/samples/`. They aren't on the site, but anyone who can see the repo can see them there and in its history. Move one back only if you have permission to share it. To use another image, change `DEFAULT_SAMPLE` in `shared/files.js`. The tests check that the image is included.
 - **There's no sign-in.** Anyone with the link can use the app. To limit access, use your host's access controls or a private network such as a VPN.
 - **Use HTTPS** for any site on the internet. Most hosts set it up for you.
 
@@ -26,7 +26,20 @@ node scripts/build.mjs
 
 `dist/` contains only the public files. Don't publish the whole project folder. Git ignores `dist/`, so set up the host to run the build command, or upload the folder yourself. Build again after each change.
 
-On GitHub Pages, publish `dist/` with a GitHub Actions workflow. Publishing straight from a branch would include project files that aren't meant for the site. Check whether your GitHub plan supports Pages for private repos, and who will be able to see the site.
+### GitHub Pages
+
+This repo is public, so GitHub Pages works with GitHub Free. The site's address is https://sirpercadpt.github.io/GenArt/. `.github/workflows/pages.yml` tests, builds and publishes only `dist/`. It never runs when you push, only when you start it.
+
+**The repo is more public than the site.** Anyone can see all its files and history on GitHub, including `archive/`, deleted files and commit details. Deleting a file doesn't remove it from the history.
+
+1. Make sure the workflow and the version you want to publish are in `main` on GitHub.
+2. The first time, open **Settings > Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Don't choose **Deploy from a branch**, because that skips the build. The samples wouldn't load, and other project files would be on the site.
+3. Open **Actions > Publish to GitHub Pages**. Select **Run workflow**, keep `main` selected and confirm.
+4. When it finishes, open the site.
+
+To publish an update, push it to `main` and run the workflow again. To take the site down, open **Settings > Pages** and unpublish it. This doesn't make the repo private.
+
+### Security headers
 
 `server.mjs` adds security headers, but static hosts don't use it. If your host lets you set headers, copy them from `HEADERS` in `server.mjs`.
 
@@ -76,4 +89,4 @@ Anyone who can reach this computer on that port can open the app while it's runn
 
 ## Updates
 
-A static site needs a new build and upload. A Node.js app needs its updated files and a restart. A container needs a new image. Some hosts do this automatically when you push to GitHub. If you still see the old version, refresh the page or clear your host's cache.
+A static site needs a new build and upload. On GitHub Pages, run the workflow again. A Node.js app needs its updated files and a restart. A container needs a new image. Some hosts do this automatically when you push to GitHub. If you still see the old version, refresh the page or clear your host's cache.

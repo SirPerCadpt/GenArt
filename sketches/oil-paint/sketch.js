@@ -162,7 +162,6 @@ createStudio({
   id: 'oil-paint',
   title: 'Oil paint',
   summary: 'Paints an image with curved brush strokes, from large to small.',
-  defaultSource: 'lisboa1.jpg',
   presets: {
     Classic: classic,
     Loose: { ...classic, largest: 8, smallest: 1.4, detail: 4, length: 8, variation: 14, texture: 0.7 },

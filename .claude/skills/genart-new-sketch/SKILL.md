@@ -68,7 +68,6 @@ createStudio({
   id: 'dots',
   title: 'Dots',
   summary: 'Rebuilds an image from coloured dots.',
-  defaultSource: 'lisboa1.jpg',
   presets: { Classic: classic },
   controls: [
     { key: 'count', label: 'Dots', type: 'range', min: 1000, max: 100000, step: 1000, value: 20000 },

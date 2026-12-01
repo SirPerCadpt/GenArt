@@ -30,7 +30,7 @@ The landing page opens at http://127.0.0.1:8000/. Press `Ctrl+C` in the server's
 | Slime mould | Grows a network of living veins that reveals an image | Veins, Threads, Network, Glow |
 | Engraving | Draws an image with flowing lines that get thicker and thinner | Classic, Cross-hatched, Fine blue, Colour on black |
 
-1. **Add images.** Choose or drop one or more JPG, PNG or WebP files, up to 50 MB each. Switch between them under **Current image**, or try a sample. Your images are cleared when you leave or reload the page.
+1. **Add images.** Choose or drop one or more JPG, PNG or WebP files, up to 50 MB each. Switch between them under **Current image**, or use the sample that each sketch starts with. Your images are cleared when you leave or reload the page.
 2. **Create your artwork.** Choose a preset and adjust the settings. The artwork restarts when you change something.
 3. **Download it.** Select **Download image** for a PNG or JPG, or **Record video**. Keep the tab visible while recording, or the recording stops without downloading. If a download doesn't start, select **Download again**.
 
@@ -58,10 +58,10 @@ server.mjs            Read-only web server
 scripts/              Static build and the list of public files
 sketches/<id>/        One folder per sketch
 shared/               Studio, video recording, styles and drawing helpers
-assets/source/        Sample images (public when hosted)
+assets/source/        Sample image, lisboa1.jpg (public when hosted)
 assets/previews/      Landing page pictures
 vendor/               p5.js 1.4.0 (don't edit)
-archive/              Earlier results and reference images (not public)
+archive/              Earlier samples, results and reference images (not on the site)
 tests/                Server and build tests
 docs/                 Guides and code rules
 .claude/skills/       Project skills for Claude
@@ -72,6 +72,7 @@ Dockerfile            Container setup for hosting
 
 - `npm test` tests the server and the static build.
 - `npm run build` creates a site in `dist/` that's ready for any static web host.
+- The public site is updated by running a GitHub workflow. Read [Host GenArt](docs/HOSTING.md#github-pages) first.
 
 To see which sketches are planned, read the [sketch to-do list](docs/TODO.md).
 

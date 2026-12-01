@@ -198,7 +198,6 @@ createStudio({
   id: 'slime-mould',
   title: 'Slime mould',
   summary: 'Grows a network of living veins that reveals an image.',
-  defaultSource: 'lisboa1.jpg',
   presets: {
     Veins: veins,
     Threads: {

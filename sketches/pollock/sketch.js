@@ -77,7 +77,6 @@ createStudio({
   id: 'pollock',
   title: 'Pollock',
   summary: 'Repaints an image with loose, smeared brush marks.',
-  defaultSource: 'lisboa1.jpg',
   presets: {
     Classic: classic,
     Fine: { ...classic, stroke: 0.6, smear: 0.5 },

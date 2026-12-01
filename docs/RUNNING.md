@@ -61,7 +61,7 @@ Use **Add your images** in a project to choose files, or drop them anywhere on t
 
 Downloads go wherever your browser normally saves them. To choose the folder each time, turn on the browser's option to ask where to save files.
 
-To change the samples everyone sees, add or remove images in `assets/source/`. They become public if you host the app.
+To change the samples everyone sees, add or remove images in `assets/source/`. They become public if you host the app. Keep `lisboa1.jpg`, because every sketch starts with it.
 
 ## See your changes
 

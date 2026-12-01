@@ -102,7 +102,6 @@ createStudio({
   id: 'engraving',
   title: 'Engraving',
   summary: 'Draws an image with flowing lines that get thicker and thinner.',
-  defaultSource: 'lisboa1.jpg',
   presets: {
     Classic: classic,
     'Cross-hatched': { ...classic, spacing: 0.7, weight: 0.7, contrast: 1.5, hatching: 'on' },

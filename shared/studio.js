@@ -2,7 +2,7 @@
  * Shared studio: image loading, controls, playback and export for every sketch.
  * Sketches only describe their settings and how to draw. See docs/ARCHITECTURE.md.
  */
-import { listSamples, loadPixels, makeFileName } from './files.js';
+import { DEFAULT_SAMPLE, listSamples, loadPixels, makeFileName } from './files.js';
 import { startCanvasRecording } from './recorder.js';
 
 const FPS = 30;
@@ -168,7 +168,6 @@ function buildControls(container, controls, onChange) {
  * @param {string} sketch.id Lowercase ID used in file names, such as "pollock".
  * @param {string} sketch.title
  * @param {string} sketch.summary
- * @param {string} sketch.defaultSource File name in assets/source.
  * @param {object[]} sketch.controls Settings: {key, label, type, value, ...}.
  * @param {Record<string, object>} sketch.presets Setting values by preset name.
  * @param {(context: {p: object, source: object, params: object}) => {step: () => number}}
@@ -535,7 +534,7 @@ export async function createStudio(sketch) {
     el.samples.append(...samples.map(({ name, url }) => makeOption(url, name)));
     // Keep an image the user added while the list was loading.
     if (state.uploads.size > 0) return;
-    const initial = samples.find(({ name }) => name === sketch.defaultSource) ?? samples[0];
+    const initial = samples.find(({ name }) => name === DEFAULT_SAMPLE) ?? samples[0];
     if (initial) el.source.value = initial.url;
     await loadSource();
   } catch (error) {
