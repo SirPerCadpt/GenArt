@@ -11,6 +11,8 @@ description: Add a new generative art sketch or image effect to GenArt. Use when
 - **Setting:** it's a small change to how an existing sketch draws. Use `genart-image-processing`.
 - **New sketch:** it draws in a fundamentally different way.
 
+Planned sketches are in `docs/TODO.md`, in the order to build them. If the user asks for the next one, build the first one that isn't ticked.
+
 Never copy a sketch folder to make a variation. For a new sketch, read `docs/ARCHITECTURE.md`, then look at the closest example:
 
 - `sketches/pollock/sketch.js` adds marks to the canvas and never redraws them.
@@ -82,8 +84,8 @@ If you're bringing in an existing sketch, write down what gives it its look firs
 
 1. Add a card to `index.html`, following `docs/UI-UX.md`. Add a 360 × 360 px JPG to `assets/previews/`. Use a picture the user has approved, because it becomes public when the app is hosted.
 2. Add the page to the first test in `tests/server.test.mjs`.
-3. Add the sketch to the table in `README.md`.
+3. Add the sketch to the tables in `README.md` and `docs/RUNNING.md`.
 
 ## 4. Check it
 
-Use `genart-verify`. Test every preset, the lowest and highest values of settings that affect speed, and a small and a large image.
+Use `genart-verify`. Test every preset, the lowest and highest values of settings that affect speed, and a small and a large image. If the sketch is in `docs/TODO.md`, tick it off when everything passes.

@@ -34,7 +34,8 @@ function rawGet(requestPath, headers = {}) {
 }
 
 test('serves every page and sample image', async () => {
-  for (const url of ['/', '/sketches/pollock/', '/sketches/bubbles/', '/vendor/p5.min.js']) {
+  const pages = ['/', '/sketches/pollock/', '/sketches/bubbles/', '/sketches/oil-paint/'];
+  for (const url of [...pages, '/vendor/p5.min.js']) {
     assert.equal((await fetch(base + url)).status, 200, url);
   }
   const samples = await (await fetch(`${base}/assets/samples.json`)).json();

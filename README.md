@@ -25,6 +25,7 @@ The landing page opens at http://127.0.0.1:8000/. Press `Ctrl+C` in the server's
 |---|---|---|
 | Pollock | Repaints an image with loose, smeared brush marks | Classic, Fine, Expressive |
 | Bubbles | Fills an image with growing shapes | Classic bubbles, Mixed outlines |
+| Oil paint | Paints an image with curved brush strokes, from large to small | Classic, Loose, Detailed, Long strokes |
 
 1. **Add images.** Choose or drop one or more JPG, PNG or WebP files, up to 50 MB each. Switch between them under **Current image**, or try a sample. Your images are cleared when you leave or reload the page.
 2. **Create your artwork.** Choose a preset and adjust the settings. The artwork restarts when you change something.
@@ -68,5 +69,7 @@ Dockerfile            Container setup for hosting
 
 - `npm test` tests the server and the static build.
 - `npm run build` creates a site in `dist/` that's ready for any static web host.
+
+To see which sketches are planned, read the [sketch to-do list](docs/TODO.md).
 
 More guides: [Architecture](docs/ARCHITECTURE.md), [Code rules](docs/CODE-RULES.md) and [UI/UX](docs/UI-UX.md).

@@ -22,6 +22,7 @@ Read these guides before making related changes, and keep them up to date:
 - `docs/UI-UX.md`: interface
 - `docs/HOSTING.md`: hosting, public files or container setup
 - `docs/RUNNING.md`: how the app starts, its links, options or error messages
+- `docs/TODO.md`: planned sketches. Tick one off only when it's built and checked.
 
 ## Skills
 
