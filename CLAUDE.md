@@ -14,7 +14,7 @@ Never save test exports to the folder in `genart.config.json`.
 
 @docs/CODE-RULES.md
 
-Read `docs/ARCHITECTURE.md` before changing the server, the studio or how sketches connect to it. Read `docs/UI-UX.md` before changing the interface.
+Read `docs/ARCHITECTURE.md` before changing the server, the studio or how sketches connect to it. Read `docs/UI-UX.md` before changing the interface. If you change how the app starts, its links, options or error messages, update `docs/RUNNING.md`.
 
 ## Skills
 

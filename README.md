@@ -6,7 +6,15 @@ Turn images into generative artwork with p5.js, then save the result as an image
 
 You need [Node.js](https://nodejs.org) 20 or newer. There's nothing to install with npm.
 
-Double-click `run.cmd`, or run `npm start`. The landing page opens at http://127.0.0.1:8000. Press `Ctrl+C` in the server window to stop.
+Double-click `run.cmd`, or run this in the VS Code terminal:
+
+```powershell
+.\run.cmd
+```
+
+The landing page opens at http://127.0.0.1:8000/. Choose a project there, or open [Pollock](http://127.0.0.1:8000/sketches/pollock/) or [Bubbles](http://127.0.0.1:8000/sketches/bubbles/) directly. Press `Ctrl+C` in the server's terminal or window to stop.
+
+For VS Code steps, seeing your changes, testing and troubleshooting, see **[Run GenArt](docs/RUNNING.md)**.
 
 [FFmpeg](https://ffmpeg.org) is optional. If it's on your `PATH`, videos are saved as MP4. Otherwise, or if conversion fails, they're saved as WebM. Use a recent version of Chrome or Edge to record video.
 
@@ -61,7 +69,7 @@ assets/source/        Source images
 archive/              Earlier results and reference images
 vendor/               p5.js 1.4.0 (don't edit)
 tests/                Server tests
-docs/                 Architecture, code rules and UI/UX guide
+docs/                 Running guide, architecture, code rules and UI/UX guide
 .claude/skills/       Project skills for Claude
 ```
 
@@ -73,6 +81,7 @@ Run `npm test` to test the server. It uses a temporary folder, not your output f
 node server.mjs --port 8001 --output .test-output
 ```
 
+- [Run GenArt](docs/RUNNING.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Code rules](docs/CODE-RULES.md)
 - [UI/UX guide](docs/UI-UX.md)
