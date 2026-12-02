@@ -38,6 +38,16 @@ test('serves every page and sample image', async () => {
   const pages = [
     '/', '/sketches/pollock/', '/sketches/bubbles/', '/sketches/oil-paint/',
     '/sketches/marbling/', '/sketches/slime-mould/', '/sketches/engraving/',
+    '/sketches/reaction-diffusion/',
+    '/sketches/watercolour/',
+    '/sketches/pointillism/',
+    '/sketches/stippling/',
+    '/sketches/mosaic/',
+    '/sketches/string-art/',
+    '/sketches/ink-in-water/',
+    '/sketches/electric-dots/',
+    '/sketches/branching-growth/',
+    '/sketches/vibrating-sand/',
   ];
   for (const url of [...pages, '/vendor/p5.min.js']) {
     assert.equal((await fetch(base + url)).status, 200, url);

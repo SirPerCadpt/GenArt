@@ -195,6 +195,7 @@ export async function createStudio(sketch) {
     loadId: 0,
     uploads: new Map(), // Added images, by menu value.
     uploadCount: 0,
+    webmOnly: false, // Set after an MP4 recording fails, for the rest of this visit.
     downloadUrl: '',
     sourceValue: '',
   };
@@ -421,6 +422,11 @@ export async function createStudio(sketch) {
       state.recording = null;
       state.playing = false;
       clearTimeout(recording.holdTimer);
+      if (recording.retry) {
+        startRecording();
+        if (state.recording) setStatus('MP4 recording failed, so recording again as WebM. Keep this tab visible.');
+        return;
+      }
       if (recording.error) setStatus(recording.error, true);
       else if (recording.cancelled) setStatus('Recording cancelled. Nothing was downloaded.');
       else if (!recording.stopping) setStatus('The recording stopped unexpectedly. Try again.', true);
@@ -431,8 +437,18 @@ export async function createStudio(sketch) {
 
     try {
       recording.recorder = startCanvasRecording(canvas, FPS, {
+        webmOnly: state.webmOnly,
         onStop: finish,
-        onError: () => stopRecording({ error: 'Recording failed. Try a smaller image size.' }),
+        onError: () => {
+          // Some browsers fail to encode some MP4 videos, so try once more with WebM.
+          if (recording.recorder.type.startsWith('video/mp4') && !state.webmOnly) {
+            state.webmOnly = true;
+            recording.retry = true;
+            stopRecording({ cancelled: true });
+          } else {
+            stopRecording({ error: 'Recording failed. Try a smaller image size or another browser.' });
+          }
+        },
       });
       state.recording = recording;
       setStatus('Recording. Keep this tab visible.');

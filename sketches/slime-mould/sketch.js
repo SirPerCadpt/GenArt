@@ -3,7 +3,7 @@
  * Based on Jeff Jones's model: https://arxiv.org/abs/1503.06579
  */
 import { runFrame } from '../../shared/frames.js';
-import { createImageLayer, createLayer } from '../../shared/layers.js';
+import { createImageLayer, createLayer, createMaskedLayer } from '../../shared/layers.js';
 import { buildColorMap } from '../../shared/maps.js';
 import { createStudio } from '../../shared/studio.js';
 
@@ -24,7 +24,7 @@ function createRenderer({ p, source, params }) {
   const { width, height } = source;
   const context = p.drawingContext;
   const image = createImageLayer(source).canvas;
-  const artwork = createLayer(width, height);
+  const artwork = createMaskedLayer(width, height, params.background);
   const sensorCos = Math.cos(p.radians(params.sensorAngle));
   const sensorSin = Math.sin(p.radians(params.sensorAngle));
   const turn = p.radians(params.turn);
@@ -154,16 +154,8 @@ function createRenderer({ p, source, params }) {
         maskData.data[i * 4 + 3] = 255 * (1 - Math.exp(-trail[i] * VISIBILITY));
       }
       mask.putImageData(maskData, 0, 0);
-      // Show the full-size image through the trail, then put the background behind it.
-      artwork.globalCompositeOperation = 'copy';
-      artwork.imageSmoothingQuality = 'high';
-      artwork.drawImage(mask.canvas, 0, 0, columns * cellSize, rows * cellSize);
-      artwork.globalCompositeOperation = 'source-in';
-      artwork.drawImage(image, 0, 0);
-      artwork.globalCompositeOperation = 'destination-over';
-      artwork.fillStyle = params.background;
-      artwork.fillRect(0, 0, width, height);
-      context.drawImage(artwork.canvas, 0, 0);
+      // Show the full-size image through the trail, over the background.
+      artwork.draw(context, mask.canvas, cellSize, image);
     };
 
     const stepsPerFrame = Math.ceil(params.steps / (params.seconds * FPS));

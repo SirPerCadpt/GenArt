@@ -1,8 +1,8 @@
 /** Engraving: draws an image with evenly spaced lines that get thicker in dark or light areas. */
 import { runFrame } from '../../shared/frames.js';
 import { buildColorMap, buildDirectionMap, cellAt } from '../../shared/maps.js';
+import { planStreamlines } from '../../shared/streamlines.js';
 import { createStudio } from '../../shared/studio.js';
-import { planStreamlines } from './streamlines.js';
 
 const FPS = 30;
 const FRAME_BUDGET_MS = 24;

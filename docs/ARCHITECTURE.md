@@ -47,9 +47,11 @@ Some browsers switch a canvas between GPU and CPU drawing, such as after its pix
 
 | File | What it does |
 |---|---|
-| `shared/frames.js` | Runs a drawing generator for one frame. Each `yield` is the share of a frame that was just drawn, or 0 for work that draws nothing. |
-| `shared/maps.js` | Finds the average colour and line direction in each cell of an image. Oil paint, Slime mould and Engraving use it. |
-| `shared/layers.js` | Creates off-screen canvases for combining or resizing images. Marbling and Slime mould use it. |
+| `shared/frames.js` | `runFrame()` runs a drawing generator for one frame. Each `yield` is the share of a frame that was just drawn, or 0 for work that draws nothing. `createPacer()` spreads any number of steps over the drawing time, and waits between steps if there are fewer steps than frames. |
+| `shared/maps.js` | Finds the average colour and line direction in each cell of an image. |
+| `shared/streamlines.js` | Plans evenly spaced lines that follow a direction. Engraving and Mosaic use it. |
+| `shared/sampling.js` | Reads smoothly blended colours from any position in an image. Marbling and Ink in water use it. |
+| `shared/layers.js` | Creates off-screen canvases. `createMaskedLayer()` shows the image or a colour through a small, scaled-up mask, as in Slime mould and Reaction–diffusion. |
 
 ## Studio
 
@@ -65,6 +67,8 @@ Some browsers switch a canvas between GPU and CPU drawing, such as after its pix
 `shared/recorder.js` records a copy of the canvas that's one pixel larger wherever a dimension is odd, because MP4 needs even dimensions. The extra pixels repeat the edge.
 
 It uses H.264 MP4 if the browser supports it and the frame fits H.264 level 5.2. Otherwise, it prefers WebM. The format is chosen automatically.
+
+Some browsers report that they support MP4 but then fail to encode it, such as Chrome on Windows with some small, irregular recordings. If an MP4 recording fails, the studio starts again once with WebM, and uses WebM for the rest of the visit.
 
 Browsers only record a frame when the canvas changes. The studio calls `capture()` after each drawn frame, and keeps calling it during the one-second hold at the end. Without that, the hold would be missing from the video.
 

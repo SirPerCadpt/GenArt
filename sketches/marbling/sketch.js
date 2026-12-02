@@ -1,6 +1,7 @@
 /** Marbling: floats an image like paint, then distorts it with drops, waves, combs and swirls. */
 import { runFrame } from '../../shared/frames.js';
 import { createImageLayer, createLayer } from '../../shared/layers.js';
+import { createSampler, flatten } from '../../shared/sampling.js';
 import { createStudio } from '../../shared/studio.js';
 import { planMoves, undoMove } from './moves.js';
 
@@ -16,25 +17,6 @@ const combed = {
   drops: 6, dropSize: 7, waves: 0.5, combs: 3, spacing: 8, pull: 8, swirls: 0, background: '#f3eee2', seconds: 12,
 };
 
-/** Copies the image onto a solid background, at the given size. */
-function flatten(image, background, width, height) {
-  // Reading pixels from normal memory keeps the result the same each time.
-  const layer = createLayer(width, height, { willReadFrequently: true });
-  layer.imageSmoothingQuality = 'high';
-  layer.fillStyle = background;
-  layer.fillRect(0, 0, width, height);
-  layer.drawImage(image, 0, 0, width, height);
-  return { width, height, pixels: layer.getImageData(0, 0, width, height).data };
-}
-
-/** Reflects a position at the image's edges, so there are never any gaps. */
-function mirror(value, size) {
-  if (value >= 0 && value < size) return value;
-  const period = size * 2;
-  const wrapped = ((value % period) + period) % period;
-  return wrapped < size ? wrapped : period - wrapped;
-}
-
 function createRenderer({ p, source, params }) {
   const { width, height } = source;
   const context = p.drawingContext;
@@ -49,6 +31,8 @@ function createRenderer({ p, source, params }) {
     Math.max(1, Math.round(width * shrink)),
     Math.max(1, Math.round(height * shrink)),
   );
+  const sampleFull = createSampler(full, width, height);
+  const sampleSmall = createSampler(small, width, height);
   const scaleX = width / small.width;
   const scaleY = height / small.height;
   const preview = createLayer(small.width, small.height);
@@ -67,7 +51,7 @@ function createRenderer({ p, source, params }) {
     return [full.pixels[i], full.pixels[i + 1], full.pixels[i + 2]];
   });
   const point = { x: 0, y: 0 };
-  const sampled = [0, 0, 0];
+  const averaged = [0, 0, 0];
   let progress = 0;
 
   p.background(params.background);
@@ -80,34 +64,6 @@ function createRenderer({ p, source, params }) {
       if (undoMove(moves[i], i === count - 1 ? amount : 1, point)) return i;
     }
     return NO_DROP;
-  }
-
-  /** Reads a blended colour. The position is in full-size image pixels. */
-  function sampleImage(target, imageX, imageY) {
-    const { pixels } = target;
-    const maxX = target.width - 1;
-    const maxY = target.height - 1;
-    const x = Math.min(maxX, Math.max(0, mirror(imageX, width) * (target.width / width) - 0.5));
-    const y = Math.min(maxY, Math.max(0, mirror(imageY, height) * (target.height / height) - 0.5));
-    const left = Math.floor(x);
-    const top = Math.floor(y);
-    const mixX = x - left;
-    const mixY = y - top;
-    const right = Math.min(maxX, left + 1);
-    const bottom = Math.min(maxY, top + 1);
-    const a = (top * target.width + left) * 4;
-    const b = (top * target.width + right) * 4;
-    const c = (bottom * target.width + left) * 4;
-    const d = (bottom * target.width + right) * 4;
-    // This runs for every pixel, so it calculates each weight once and doesn't use a loop.
-    const weightB = mixX * (1 - mixY);
-    const weightC = (1 - mixX) * mixY;
-    const weightD = mixX * mixY;
-    const weightA = 1 - weightB - weightC - weightD;
-    sampled[0] = pixels[a] * weightA + pixels[b] * weightB + pixels[c] * weightC + pixels[d] * weightD;
-    sampled[1] = pixels[a + 1] * weightA + pixels[b + 1] * weightB + pixels[c + 1] * weightC + pixels[d + 1] * weightD;
-    sampled[2] = pixels[a + 2] * weightA + pixels[b + 2] * weightB + pixels[c + 2] * weightC + pixels[d + 2] * weightD;
-    return sampled;
   }
 
   function setPixel(data, i, color) {
@@ -139,9 +95,9 @@ function createRenderer({ p, source, params }) {
         if (!same) {
           // A drop's edge crosses this block, so find each pixel's exact position.
           const hit = trace((x + 0.5) * scaleX, (y + 0.5) * scaleY, count, amount);
-          color = hit === NO_DROP ? sampleImage(small, point.x, point.y) : colors[hit];
+          color = hit === NO_DROP ? sampleSmall(point.x, point.y) : colors[hit];
         } else {
-          color = drop === NO_DROP ? sampleImage(small, imageX, imageY) : colors[drop];
+          color = drop === NO_DROP ? sampleSmall(imageX, imageY) : colors[drop];
         }
         setPixel(frame.data, (y * small.width + x) * 4, color);
         imageX += stepX;
@@ -183,16 +139,16 @@ function createRenderer({ p, source, params }) {
           const sampleX = x + ((i % SAMPLES) + 0.5) / SAMPLES;
           const sampleY = y + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES;
           const hit = trace(sampleX, sampleY, moves.length, 1);
-          const color = hit === NO_DROP ? sampleImage(full, point.x, point.y) : colors[hit];
+          const color = hit === NO_DROP ? sampleFull(point.x, point.y) : colors[hit];
           r += color[0];
           g += color[1];
           b += color[2];
         }
         const count = SAMPLES * SAMPLES;
-        sampled[0] = r / count;
-        sampled[1] = g / count;
-        sampled[2] = b / count;
-        setPixel(row.data, x * 4, sampled);
+        averaged[0] = r / count;
+        averaged[1] = g / count;
+        averaged[2] = b / count;
+        setPixel(row.data, x * 4, averaged);
       }
       context.putImageData(row, 0, y);
       progress = FINISH_START + ((y + 1) / height) * (1 - FINISH_START);
